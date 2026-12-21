@@ -11,13 +11,17 @@
 
 [繁體中文](README.md) · [English](README.en.md)
 
-**[▶ 線上 Demo](https://karevin07.github.io/geo-prophet-public/)**：台北市近 3 年的實價登錄，每週自動更新。不用安裝就能操作地圖、行情分析、行政區比較、區域總覽和交易動態；估價、租金、預售和車站需要 API，請在本機部署。
+**[▶ 線上 Demo](https://karevin07.github.io/geo-prophet-public/)** 提供台北市近 3 年的實價登錄，每週自動更新。
+
+![線上 Demo：台北市實價登錄蜂巢地圖，左側顯示成交筆數、平均單價和中位總價](docs/screenshots/demo-map.png)
+
+不用安裝就能操作地圖、行情分析、行政區比較、區域總覽和交易動態；估價、租金、預售和車站需要 API，請在本機部署。
 
 GeoProphet 把實價登錄的買賣、租賃和預售屋成交放在地圖上，搭配門牌座標、軌道站點和生活機能。你可以查成交、看行情、比較行政區，也能估算一戶住宅的價格和租金。
 
 Go 負責下載、整理和匯入資料，PostgreSQL／PostGIS 儲存與查詢，React 呈現地圖和圖表。
 
-![地圖：台北市的 H3 蜂巢網格依平均單價分色，疊上捷運路線與車站年增率](docs/screenshots/map.jpg)
+本機部署也能在地圖上顯示[捷運路線與車站周邊成交單價年增率](docs/screenshots/map.jpg)。
 
 | | |
 | --- | --- |
@@ -28,7 +32,7 @@ Go 負責下載、整理和匯入資料，PostgreSQL／PostGIS 儲存與查詢�
 | ![預售建案：建案分布、成交統計與周邊中古屋比較](docs/screenshots/presales.jpg) | ![車站：周邊 500 公尺成交單價排行](docs/screenshots/stations.jpg) |
 | **預售建案**：建案的銷售節奏、樓層價差和與周邊中古屋的價差。 | **車站**：捷運、台鐵、高鐵站周邊的單價排行與通車前後比較。 |
 
-截圖來自匯入官方資料的本機部署。下面的試用模式使用合成資料，畫面上的數字會不同。
+表格中的截圖來自匯入官方資料的本機部署。下面的試用模式使用合成資料，畫面上的數字會不同。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.png">

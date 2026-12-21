@@ -11,13 +11,17 @@
 
 [繁體中文](README.md) · [English](README.en.md)
 
-**[▶ Live demo](https://karevin07.github.io/geo-prophet-public/)**: three years of Taipei's actual price registration, refreshed weekly. Try the map, market analysis, district comparison, area overview and latest sales without installing anything; estimates, rents, presales and stations need the API, so run them locally.
+The **[▶ live demo](https://karevin07.github.io/geo-prophet-public/)** covers three years of Taipei's registered sales and refreshes weekly.
+
+![Live demo: Taipei sales mapped as hexagons, with a panel showing sales count, average price per ping, and median sale price](docs/screenshots/demo-map.png)
+
+Try the map, market analysis, district comparison, area overview and latest sales without installing anything. Estimates, rents, presales and stations need the API, so run them locally.
 
 GeoProphet maps Taiwan's registered sales, leases, and presale transactions, together with address coordinates, rail stations, and nearby facilities. Use it to look up sales, follow price trends, compare districts, and estimate a home's price and rent.
 
 Go downloads and imports the data, PostgreSQL/PostGIS stores and queries it, and React displays maps and charts.
 
-![Map: H3 hexagons over Taipei coloured by average price per ping, with rail lines and station year-on-year changes](docs/screenshots/map.jpg)
+A local deployment can also show [MRT lines and year-on-year changes in sale prices around stations](docs/screenshots/map.jpg) on the map.
 
 | | |
 | --- | --- |
@@ -28,7 +32,7 @@ Go downloads and imports the data, PostgreSQL/PostGIS stores and queries it, and
 | ![Presale projects: project map, sales, and comparison with nearby resales](docs/screenshots/presales.jpg) | ![Stations: price ranking within 500 m](docs/screenshots/stations.jpg) |
 | **Presale projects**: sales pace, floor premiums, and the gap to nearby resale homes. | **Stations**: price rankings around MRT, rail, and high-speed rail stations, and changes after new lines open. |
 
-Screenshots come from a local deployment loaded with the official data. The local trial mode below uses synthetic data, so its numbers differ. The interface is in Traditional Chinese, with an English toggle.
+Screenshots in the table come from a local deployment loaded with official data. The local trial mode below uses synthetic data, so its numbers differ. The interface is in Traditional Chinese, with an English toggle.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.png">
