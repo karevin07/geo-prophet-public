@@ -10,6 +10,7 @@ import { cn, fill } from "../../lib/utils";
 import { layoutText } from "../feed/FeedTable";
 import { Switch } from "../ui";
 import YoYBadge from "../YoYBadge";
+import BookmarkButton from "../research/BookmarkButton";
 import { buildingAge, doorAddress, fiveYearsBefore, floorBands, visibleSales, yearRows, type FloorBand } from "./community-data";
 
 const CommunityMap = lazy(() => import("./CommunityMap"));
@@ -36,9 +37,10 @@ interface Props {
   onShowCommunity: (id: string) => void;
   onShowOnMap: (lat: number, lng: number) => void;
   onEstimate: (home: CommunityHome) => void;
+  onCompare: (id: string) => void;
 }
 
-export default function CommunityPage({ api, id, onShowCommunity, onShowOnMap, onEstimate }: Props) {
+export default function CommunityPage({ api, id, onShowCommunity, onShowOnMap, onEstimate, onCompare }: Props) {
   const { t } = useLanguage();
   const [detail, setDetail] = useState<CommunityDetail | null>(null);
   const [error, setError] = useState(false);
@@ -67,10 +69,10 @@ export default function CommunityPage({ api, id, onShowCommunity, onShowOnMap, o
       <div className="h-80 animate-pulse rounded-2xl bg-white" />
     </div></main>;
   }
-  return <CommunityView detail={detail} onShowCommunity={onShowCommunity} onShowOnMap={onShowOnMap} onEstimate={onEstimate} />;
+  return <CommunityView detail={detail} onShowCommunity={onShowCommunity} onShowOnMap={onShowOnMap} onEstimate={onEstimate} onCompare={onCompare} />;
 }
 
-function CommunityView({ detail, onShowCommunity, onShowOnMap, onEstimate }: { detail: CommunityDetail } & Omit<Props, "api" | "id">) {
+function CommunityView({ detail, onShowCommunity, onShowOnMap, onEstimate, onCompare }: { detail: CommunityDetail } & Omit<Props, "api" | "id">) {
   const { t } = useLanguage();
   const { community, rent } = detail;
   const age = buildingAge(community.completedOn);
@@ -101,6 +103,8 @@ function CommunityView({ detail, onShowCommunity, onShowOnMap, onEstimate }: { d
           {community.name && <p className="mt-1 text-sm text-slate-600">{community.address}</p>}
           <p className="mt-2 text-sm text-slate-500">{subtitle}</p>
           <div className="mt-4 flex flex-wrap gap-2">
+            <BookmarkButton target={{ kind: "community", title: community.name || community.address, city: community.cityCode as "a" | "f" | "h", district: community.district, communityId: community.id, address: community.address, inferredName: !!community.name, pricePerPing: detail.medianPricePerPing, period: detail.from && detail.through ? `${detail.from} ～ ${detail.through}` : "" }} />
+            <button type="button" onClick={() => onCompare(community.id)} className="rounded-lg border border-brand-200 px-3 py-2 text-sm font-medium text-brand-700 hover:bg-brand-50">{t("compare.add")}</button>
             {located && <button type="button" onClick={() => onShowOnMap(community.lat!, community.lng!)}
               className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
               <MapPin className="h-4 w-4" />{t("community.showOnMap")}

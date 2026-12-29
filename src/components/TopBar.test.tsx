@@ -14,7 +14,7 @@ describe("grouped navigation", () => {
     const pages = ["map", ...NAVIGATION_GROUPS.flatMap((group) => [...group.tabs])];
     expect([...pages].sort()).toEqual([...menuTabs].sort());
     expect(new Set(pages).size).toBe(menuTabs.length);
-    expect(NAVIGATION_GROUPS.map((group) => group.tabs.length)).toEqual([4, 3, 2]);
+    expect(NAVIGATION_GROUPS.map((group) => group.tabs.length)).toEqual([4, 4, 4]);
   });
 
   it("keeps all existing deep links and category membership", () => {

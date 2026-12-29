@@ -121,6 +121,32 @@ func (repository *TransactionRepository) CommunitySales(ctx context.Context, id 
 	return sales, nil
 }
 
+// CommunitySalesWindow has no display-page row limit: comparison medians use every sale
+// within the bounded common window, not the latest 3,000 transactions.
+func (repository *TransactionRepository) CommunitySalesWindow(ctx context.Context, id string, from, to time.Time) ([]domain.Transaction, error) {
+	rows, err := repository.pool.Query(ctx, `SELECT `+transactionSelectColumns+`, FALSE FROM transactions
+        WHERE community_key = $1 AND transacted_on >= $2 AND transacted_on < $3
+        ORDER BY transacted_on DESC, id`, id, from, to)
+	if err != nil {
+		return nil, fmt.Errorf("community comparison sales: %w", err)
+	}
+	return pgx.CollectRows(rows, scanTransaction)
+}
+
+func (repository *TransactionRepository) CommunityLeasesWindow(ctx context.Context, id string, from, to time.Time) (int, *float64, *float64, error) {
+	var count int
+	var perPing, monthly *float64
+	err := repository.pool.QueryRow(ctx, `SELECT COUNT(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY rent_per_ping),
+            percentile_cont(0.5) WITHIN GROUP (ORDER BY monthly_rent)
+        FROM rentals
+        WHERE community_key = $1 AND whole_unit AND NOT renewal AND NOT is_special AND NOT social_housing
+          AND leased_on >= $2 AND leased_on < $3`, id, from, to).Scan(&count, &perPing, &monthly)
+	if err != nil {
+		return 0, nil, nil, fmt.Errorf("community comparison leases: %w", err)
+	}
+	return count, perPing, monthly, nil
+}
+
 // DistrictYearMedians returns the median price per ping of a district's market sales of
 // one category in each year from from to today.
 func (repository *TransactionRepository) DistrictYearMedians(ctx context.Context, cityCode, district, category string, from time.Time) (map[int]float64, error) {

@@ -88,7 +88,13 @@ func AssessQuality(snapshot domain.DataStatusSnapshot, now time.Time) domain.Qua
 		}
 	}
 	for _, run := range snapshot.LatestRuns {
-		if run.Source != "lvr" || !slices.Contains(archiveDatasets, run.Dataset) || run.Status != "failed" {
+		knownSource := (run.Source == "lvr" && slices.Contains(archiveDatasets, run.Dataset)) ||
+			(run.Source == "addresspoint" && (run.Dataset == "door_numbers" || run.Dataset == "district_boundaries")) ||
+			(run.Source == "tdx" && run.Dataset == "transit") ||
+			(run.Source == "osm" && run.Dataset == "osm_facilities") ||
+			(run.Source == "nhi" && run.Dataset == "nhi_facilities") ||
+			(run.Source == "moe" && run.Dataset == "moe_schools")
+		if !knownSource || run.Status != "failed" {
 			continue
 		}
 		// Do not alarm on a future season the ministry has not published yet.

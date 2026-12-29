@@ -4,6 +4,7 @@ import type { TransactionAPI } from "./types";
 export type { InvestmentWorkbenchArea, InvestmentWorkbenchReport } from "./types";
 export type { InvestmentLiquidityMonth, InvestmentLiquidityArea, InvestmentLiquidityReport } from "./types";
 export type { Community, CommunityDetail, CommunityRanking, CommunityRef, CommunityYear, NearbyCommunity, RankedCommunity } from "./types";
+export type { SourceHealth, CommunityComparison, ComparedCommunity } from "./types";
 
 export function createTransactionAPI(): TransactionAPI {
   if (import.meta.env.VITE_DATA_SOURCE === "mock") return lazyAPI(() => import("./mock-transaction-api").then(({ MockTransactionAPI }) => new MockTransactionAPI()));

@@ -17,7 +17,7 @@ const system = (patch: Partial<SystemStatus> = {}): SystemStatus => ({
   backupKeep: 7, backupIntervalHours: 24, ...patch,
 });
 const status = (patch: Partial<DataStatus> = {}): DataStatus => ({
-  generatedAt: now.toISOString(), recentRuns: [], latestRuns: [], lastSuccessfulRuns: [], cities: [],
+  generatedAt: now.toISOString(), sources: [], recentRuns: [], latestRuns: [], lastSuccessfulRuns: [], cities: [],
   coverage: [{ cityCode: "a", firstImported: "101S2", latestImported: "115S2", missing: [] }],
   quality: { metrics: [], alerts: [] }, ...patch,
 });

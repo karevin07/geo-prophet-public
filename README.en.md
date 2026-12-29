@@ -68,6 +68,14 @@ One year is enough for the map and market pages; the example above takes about 5
 
 ## Documentation
 
+[Bookmarks and research lists](docs/MAP_GUIDE.md#收藏與研究清單) are stored in your browser, with lists, notes and JSON backup import/export. The online demo supports sales and districts; bookmarks are not synced across devices.
+
+[Home-buying cases](docs/MAP_GUIDE.md#購屋個案與貸款情境) keep viewing notes and calculate upfront cash, mortgage payments and household budgets from your assumptions. Include an interest-only grace period and up to five rate changes; compare peak payments and total interest across three scenarios for one home. Cases stay in your browser and use a separate JSON backup; the online demo supports them too.
+
+Compare 2–3 saved homes, choosing one scenario for each, or calculate a purchase budget from cash and peak monthly payments. Results can become a new case draft that you save explicitly. Comparison selections and budget inputs reset when you leave the page.
+
+Local deployments also offer a [community comparison workbench](docs/MAP_GUIDE.md#社區比較工作台): compare 2–3 communities over common sales and rental periods, with annual trends, sample counts and shareable links. Community data is not included in the online demo.
+
 [Data import](docs/DATA_IMPORT.md) · [API](docs/API.md) · [User guide](docs/MAP_GUIDE.md) · [Online demo](docs/DEMO.md) (Chinese) · [Development and database setup](CONTRIBUTING.md) · [More docs](docs/README.md)
 
 ## Data and licensing

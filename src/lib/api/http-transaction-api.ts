@@ -178,6 +178,10 @@ export class HTTPTransactionAPI implements TransactionAPI {
     return (await this.get<{ data: PresaleProjectDetail }>(`${this.baseURL}/api/v1/presales/project?${new URLSearchParams({ key })}`, signal)).data;
   }
 
+  async compareCommunities(ids: string[], signal?: AbortSignal): Promise<import("./types").CommunityComparison> {
+    return (await this.get<{ data: import("./types").CommunityComparison }>(`${this.baseURL}/api/v1/communities/compare?${new URLSearchParams({ ids: ids.join(",") })}`, signal)).data;
+  }
+
   async community(id: string, signal?: AbortSignal): Promise<CommunityDetail> {
     return (await this.get<{ data: CommunityDetail }>(`${this.baseURL}/api/v1/communities/${encodeURIComponent(id)}`, signal)).data;
   }

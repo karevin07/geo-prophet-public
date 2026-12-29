@@ -1085,6 +1085,16 @@ func (*communityRepositoryStub) CommunityLeases(context.Context, string, time.Ti
 	return 0, nil, nil, nil
 }
 
+func (*communityRepositoryStub) ImportedRentalsByCity(context.Context, string) ([]string, []string, error) {
+	return nil, nil, nil
+}
+func (*communityRepositoryStub) CommunitySalesWindow(context.Context, string, time.Time, time.Time) ([]domain.Transaction, error) {
+	return nil, nil
+}
+func (*communityRepositoryStub) CommunityLeasesWindow(context.Context, string, time.Time, time.Time) (int, *float64, *float64, error) {
+	return 0, nil, nil, nil
+}
+
 func (*communityRepositoryStub) NearbyCommunities(context.Context, string, float64, int, int, time.Time, time.Time, int) ([]domain.CommunityRecord, []domain.NearbyCommunity, error) {
 	return nil, nil, nil
 }
@@ -1102,8 +1112,11 @@ func TestCommunityRoutes(t *testing.T) {
 	wired.Communities = usecase.NewCommunityService(&communityRepositoryStub{})
 	router := delivery.NewRouter(delivery.NewHandler(wired), []string{"http://localhost:3000"})
 	for target, want := range map[string]int{
-		"/api/v1/communities/abc123": http.StatusOK,
-		"/api/v1/communities/nope":   http.StatusNotFound,
+		"/api/v1/communities/compare":                                   http.StatusBadRequest,
+		"/api/v1/communities/compare?ids=aaaaaaaaaaaa,aaaaaaaaaaaa":     http.StatusBadRequest,
+		"/api/v1/communities/compare?ids=aaaaaaaaaaaa,bbbbbbbbbbbb":     http.StatusNotFound,
+		"/api/v1/communities/abc123":                                    http.StatusOK,
+		"/api/v1/communities/nope":                                      http.StatusNotFound,
 		"/api/v1/communities?city=a&district=" + url.QueryEscape("大安區"): http.StatusOK,
 		"/api/v1/communities?city=a":                                    http.StatusBadRequest,
 	} {

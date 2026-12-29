@@ -2,6 +2,14 @@ import { describe, expect, it } from "vitest";
 import { DEFAULT_STATE, formatAppState, parseAppState } from "./url-state";
 
 describe("URL state", () => {
+  it("shares community selections and limits malformed IDs", () => {
+    const ids = ["aaaaaaaaaaaa", "bbbbbbbbbbbb", "cccccccccccc"];
+    const state = { ...DEFAULT_STATE, tab: "communityCompare" as const, comparedCommunities: ids };
+    const [path, search] = formatAppState(state).split("?");
+    expect(path).toBe("/community-compare");
+    expect(parseAppState(path, `?${search}`).comparedCommunities).toEqual(ids);
+    expect(parseAppState(path, "?ids=bad,aaaaaaaaaaaa,aaaaaaaaaaaa,bbbbbbbbbbbb,cccccccccccc,dddddddddddd").comparedCommunities).toEqual(ids);
+  });
   it("round-trips a customised state", () => {
     const state = {
       ...DEFAULT_STATE,

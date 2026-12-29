@@ -5,6 +5,7 @@ import { formatWan, priceClass, PRICE_CLASSES, type PriceBreaks } from "../../li
 import { fill, isoDate } from "../../lib/utils";
 import type { TransactionData } from "../../lib/api";
 import { Badges, floorText, layoutText } from "./FeedTable";
+import BookmarkButton from "../research/BookmarkButton";
 
 interface TransactionDrawerProps {
   transaction: TransactionData;
@@ -101,6 +102,7 @@ export default function TransactionDrawer({ transaction, breaks, onClose, onShow
         </div>
 
         <footer className="space-y-2 border-t border-slate-100 p-4">
+          <BookmarkButton target={{ kind: "transaction", title: transaction.address, city: transaction.cityCode as "a" | "f" | "h", district: transaction.district, transactionId: transaction.id, date: transaction.transactedAt.slice(0, 10), totalPrice: transaction.totalPrice, pricePerPing: transaction.pricePerPing, area: transaction.buildingAreaPing, buildingType: transaction.buildingType, lat: transaction.lat, lng: transaction.lng, precision: transaction.geocodePrecision }} />
           <button onClick={() => onShowOnMap(transaction)} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 py-2.5 text-sm font-medium text-white hover:bg-brand-700">
             <MapPin className="h-4 w-4" />
             {t("drawer.showOnMap")}

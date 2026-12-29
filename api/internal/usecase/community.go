@@ -40,6 +40,9 @@ const (
 
 type CommunityRepository interface {
 	ImportedSalesByCity(context.Context, string) (seasons []string, releases []string, err error)
+	ImportedRentalsByCity(context.Context, string) (seasons []string, releases []string, err error)
+	CommunitySalesWindow(ctx context.Context, id string, from, to time.Time) ([]domain.Transaction, error)
+	CommunityLeasesWindow(ctx context.Context, id string, from, to time.Time) (int, *float64, *float64, error)
 	Community(ctx context.Context, id string) (domain.CommunityRecord, bool, error)
 	CommunitiesByID(ctx context.Context, ids []string) ([]domain.CommunityRecord, error)
 	CommunitiesByDoor(ctx context.Context, address string) ([]domain.CommunityRecord, error)

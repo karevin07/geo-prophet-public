@@ -42,12 +42,13 @@ type SeasonCoverage struct {
 }
 
 type DataStatusSnapshot struct {
-	RecentRuns         []ImportRunStatus   `json:"recentRuns"`
-	LatestRuns         []ImportRunStatus   `json:"latestRuns"`
-	LastSuccessfulRuns []ImportRunStatus   `json:"lastSuccessfulRuns"`
-	Cities             []CityDataCount     `json:"cities"`
-	ImportedSeasons    map[string][]string `json:"-"`
-	QualityRuns        []QualityRun        `json:"-"`
+	RecentRuns           []ImportRunStatus   `json:"recentRuns"`
+	LatestRuns           []ImportRunStatus   `json:"latestRuns"`
+	LastSuccessfulRuns   []ImportRunStatus   `json:"lastSuccessfulRuns"`
+	Cities               []CityDataCount     `json:"cities"`
+	ImportedSeasons      map[string][]string `json:"-"`
+	QualityRuns          []QualityRun        `json:"-"`
+	SourceSuccessfulRuns []ImportRunStatus   `json:"-"`
 }
 
 // QualityRun contains the counters needed to assess one successful sales import.
@@ -104,4 +105,18 @@ type DataStatus struct {
 	Cities             []CityDataCount   `json:"cities"`
 	Coverage           []SeasonCoverage  `json:"coverage"`
 	Quality            QualityStatus     `json:"quality"`
+	Sources            []SourceHealth    `json:"sources"`
+}
+
+// SourceHealth describes recorded imports, not a live connectivity probe.
+type SourceHealth struct {
+	Source           string     `json:"source"`
+	Dataset          string     `json:"dataset"`
+	CityCode         string     `json:"cityCode"`
+	Status           string     `json:"status"`
+	LastAttemptAt    *time.Time `json:"lastAttemptAt"`
+	LastSuccessfulAt *time.Time `json:"lastSuccessfulAt"`
+	RowsUpserted     *int       `json:"rowsUpserted"`
+	RunID            int64      `json:"runId,omitempty"`
+	ErrorKind        string     `json:"errorKind,omitempty"`
 }

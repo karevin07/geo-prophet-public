@@ -50,6 +50,8 @@ unset QUALITY_WEBHOOK_URL QUALITY_WEBHOOK_TOKEN
 
 通知以 `POST` 發送 JSON `{"event":"geo-prophet.quality-alert","alert":{...}}`；若設定 token，會帶 `Authorization: Bearer ...`。遠端只允許 HTTPS，本機測試可用 loopback HTTP。
 
+`import_failed` 涵蓋實價登錄、門牌、行政區重算、TDX、OSM、健保與學校的最近一次失敗；尚未公布的季資料不會觸發。其他筆數與定位率門檻仍只檢查成交資料，不套用到設施或站點。
+
 傳送失敗會退避重試，直到成功；告警恢復後，未送出的舊事件就不再發送。若傳送成功後、記錄成功前程序中斷，可能重送一次，因此接收方應以 `alert.runId` 加 `alert.code` 去重。
 
 ```mermaid

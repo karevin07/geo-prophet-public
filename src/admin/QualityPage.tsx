@@ -5,6 +5,7 @@ import { CITY_NAMES, periodLabel } from "../lib/data-status";
 import { useLanguage } from "../lib/i18n";
 import { cn } from "../lib/utils";
 import { CARD, shortTime } from "./shared";
+import SourceHealthPanel from "./SourceHealthPanel";
 
 const percent = (value: number | null) => value == null ? "—" : `${(value * 100).toFixed(1)}%`;
 const count = (value: number) => value.toLocaleString("zh-TW");
@@ -24,6 +25,7 @@ export default function QualityPage({ status }: { status: DataStatus }) {
 
   return (
     <div className="space-y-5">
+      <SourceHealthPanel sources={status.sources ?? []} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={<Database />} label={t("quality.kpi.release")} value={latestRelease ? periodLabel(latestRelease) : "—"} />
         <Kpi icon={<Rows3 />} label={t("quality.kpi.read")} value={current.length ? count(processed) : "—"} note={t("quality.kpi.readNote")} />

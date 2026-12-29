@@ -8,6 +8,17 @@ import (
 	"github.com/geo-prophet/geo-prophet/api/internal/usecase"
 )
 
+func TestAssessQualityIncludesSourceFailures(t *testing.T) {
+	for _, pair := range [][2]string{{"addresspoint", "door_numbers"}, {"tdx", "transit"}, {"osm", "osm_facilities"}, {"nhi", "nhi_facilities"}, {"moe", "moe_schools"}} {
+		result := usecase.AssessQuality(domain.DataStatusSnapshot{LatestRuns: []domain.ImportRunStatus{
+			{ID: 1, Source: pair[0], Dataset: pair[1], Status: "failed", Error: "connection reset by peer"},
+		}}, time.Now())
+		if len(result.Alerts) != 1 || result.Alerts[0].Code != "import_failed" || result.Alerts[0].Dataset != pair[1] {
+			t.Fatalf("source %s must raise an alert: %+v", pair[0], result.Alerts)
+		}
+	}
+}
+
 func TestAssessQualityComparesDistinctReleasePeriodsAndRates(t *testing.T) {
 	now := time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)
 	snapshot := domain.DataStatusSnapshot{QualityRuns: []domain.QualityRun{

@@ -110,6 +110,10 @@ export abstract class LocalTransactionAPI implements TransactionAPI {
   }
 
   // Communities are grouped by door number and completion date in the database.
+  async compareCommunities(): Promise<import("./types").CommunityComparison> {
+    throw new Error("Community comparison requires the database API");
+  }
+
   async community(id: string): Promise<CommunityDetail> {
     throw new Error(`no community ${id}`);
   }

@@ -939,6 +939,7 @@ export interface SeasonCoverage {
 
 export interface DataStatus {
   generatedAt: string;
+  sources: SourceHealth[];
   recentRuns: ImportRun[];
   latestRuns: ImportRun[];
   lastSuccessfulRuns: ImportRun[];
@@ -948,6 +949,37 @@ export interface DataStatus {
     metrics: QualityMetric[];
     alerts: QualityAlert[];
   };
+}
+
+export interface SourceHealth {
+  source: string;
+  dataset: ImportDataset;
+  cityCode: string;
+  status: "not_imported" | "healthy" | "running" | "failed" | "stale" | "interrupted";
+  lastAttemptAt: string | null;
+  lastSuccessfulAt: string | null;
+  rowsUpserted: number | null;
+  runId?: number;
+  errorKind?: ImportErrorKind;
+}
+
+export interface CommunityComparison {
+  from: string;
+  through: string;
+  rentFrom: string;
+  rentCoverage: boolean;
+  communities: ComparedCommunity[];
+}
+
+export interface ComparedCommunity {
+  community: Community;
+  recentSales: number;
+  previousSales: number;
+  medianPricePerPing: number | null;
+  priceYoY: number | null;
+  medianAreaPing: number | null;
+  rent: CommunityDetail["rent"];
+  years: { year: number; sales: number; medianPricePerPing: number | null; provisional: boolean }[];
 }
 
 export interface QualityMetric {
@@ -972,7 +1004,7 @@ export interface QualityAlert {
   code: "low_location_rate" | "low_precise_rate" | "volume_drop" | "stale_release" | "import_failed";
   severity: "warning" | "error";
   cityCode: string;
-  dataset: "sales" | "sales_release";
+  dataset: ImportDataset;
   season: string;
   runId: number;
 }
@@ -1001,6 +1033,7 @@ export interface TransactionAPI {
   presaleProjects(query: { city: string; district?: string; months: number; near?: { lat: number; lng: number; radius: number }; bbox?: BBox }, signal?: AbortSignal): Promise<PresaleProjects>;
   presaleProject(key: string, signal?: AbortSignal): Promise<PresaleProjectDetail>;
   community(id: string, signal?: AbortSignal): Promise<CommunityDetail>;
+  compareCommunities(ids: string[], signal?: AbortSignal): Promise<CommunityComparison>;
   /** A district's busiest communities over the last 12 complete months. */
   communityRanking(city: string, district: string, signal?: AbortSignal): Promise<CommunityRanking>;
   /** Values a home from comparable sales nearby. */

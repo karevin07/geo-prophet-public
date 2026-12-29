@@ -4,8 +4,8 @@ import { tabPath, type Tab } from "./url-state";
 /** Shared information architecture for desktop disclosures and the mobile drawer. */
 export const NAVIGATION_GROUPS = [
   { id: "market", tabs: ["feed", "analysis", "rents", "presales"] },
-  { id: "region", tabs: ["area", "districts", "stations"] },
-  { id: "tools", tabs: ["investment", "estimate"] },
+  { id: "region", tabs: ["area", "districts", "stations", "communityCompare"] },
+  { id: "tools", tabs: ["investment", "estimate", "research", "purchase"] },
 ] as const satisfies readonly { id: string; tabs: readonly Tab[] }[];
 
 export type NavigationGroup = (typeof NAVIGATION_GROUPS)[number]["id"];

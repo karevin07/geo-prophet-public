@@ -4,10 +4,13 @@ package opendata
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -25,6 +28,8 @@ type Client struct {
 	DataGovBaseURL string
 	LVRBaseURL     string
 	OSMURL         string
+	// RetryDelay is the initial retry delay; zero uses one second.
+	RetryDelay time.Duration
 }
 
 func NewClient() *Client {
@@ -56,7 +61,7 @@ func (client *Client) LatestCSVURL(ctx context.Context, datasetID string) (strin
 	if err != nil {
 		return "", err
 	}
-	defer body.Close()
+	defer func() { _ = body.Close() }()
 	var response datasetResponse
 	if err = json.NewDecoder(body).Decode(&response); err != nil {
 		return "", fmt.Errorf("decode dataset %s: %w", datasetID, err)
@@ -87,18 +92,76 @@ func (client *Client) LVRCurrentURL() string {
 
 // Open issues a GET request and returns the body of a successful response.
 func (client *Client) Open(ctx context.Context, target string) (io.ReadCloser, error) {
+	for attempt := 0; attempt < 3; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		body, retryAfter, retry, err := client.openOnce(ctx, target)
+		if err == nil || !retry || attempt == 2 {
+			return body, err
+		}
+		delay := client.RetryDelay
+		if delay <= 0 {
+			delay = time.Second
+		}
+		delay *= time.Duration(1 << attempt)
+		if retryAfter > delay {
+			delay = retryAfter
+		}
+		if delay > 30*time.Second {
+			delay = 30 * time.Second
+		}
+		timer := time.NewTimer(delay)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return nil, ctx.Err()
+		case <-timer.C:
+		}
+	}
+	panic("unreachable")
+}
+
+// Only retry failures before handing the streaming body to the caller. A failed
+// read after this point must fail the import rather than concatenate two files.
+func (client *Client) openOnce(ctx context.Context, target string) (io.ReadCloser, time.Duration, bool, error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
 	if err != nil {
-		return nil, fmt.Errorf("build request: %w", err)
+		return nil, 0, false, fmt.Errorf("build request: %w", err)
 	}
 	request.Header.Set("User-Agent", userAgent)
 	response, err := client.HTTP.Do(request)
 	if err != nil {
-		return nil, fmt.Errorf("get %s: %w", target, err)
+		retry := ctx.Err() == nil && retryableDownloadError(err)
+		return nil, 0, retry, fmt.Errorf("get %s: %w", target, err)
 	}
 	if response.StatusCode != http.StatusOK {
-		response.Body.Close()
-		return nil, fmt.Errorf("get %s: unexpected status %s", target, response.Status)
+		_ = response.Body.Close()
+		retry := response.StatusCode == 408 || response.StatusCode == 429 || response.StatusCode == 500 || response.StatusCode == 502 || response.StatusCode == 503 || response.StatusCode == 504
+		return nil, retryDelay(response.Header.Get("Retry-After")), retry, fmt.Errorf("get %s: unexpected status %s", target, response.Status)
 	}
-	return response.Body, nil
+	return response.Body, 0, false, nil
+}
+
+func retryDelay(value string) time.Duration {
+	if seconds, err := strconv.ParseInt(value, 10, 32); err == nil && seconds > 0 {
+		return time.Duration(seconds) * time.Second
+	}
+	if date, err := http.ParseTime(value); err == nil && date.After(time.Now()) {
+		return time.Until(date)
+	}
+	return 0
+}
+
+func retryableDownloadError(err error) bool {
+	var requestError *url.Error
+	if errors.As(err, &requestError) {
+		err = requestError.Err
+	}
+	var dnsError *net.DNSError
+	if errors.As(err, &dnsError) && dnsError.IsNotFound {
+		return false
+	}
+	var networkError net.Error
+	return errors.As(err, &networkError) || errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF)
 }

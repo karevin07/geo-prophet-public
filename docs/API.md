@@ -106,6 +106,12 @@ GET /api/v1/admin/data-status
 
 此端點原本是公開的 `GET /api/v1/data/status`，現已移到後台。
 
+`data.sources` 列出北北桃的買賣／租賃／預售季資料與十日一期、門牌，以及 TDX、OSM、健保、學校共 25 組來源狀態。每列有 `source`、`dataset`、`cityCode`、`status`、`lastAttemptAt`、`lastSuccessfulAt`、`rowsUpserted`，有最近嘗試時另帶 `runId`；失敗時有 `errorKind`，不在這裡重複錯誤全文。時間沒有紀錄時為 `null`，`rowsUpserted` 取最近一次成功匯入，包含覆寫。
+
+狀態為 `not_imported`、`healthy`、`running`、`failed`、`stale` 或 `interrupted`，只代表已記錄的匯入結果，不是來源網站的即時連線狀態。門牌、OSM、健保與學校超過 30 天未成功更新、TDX 超過 7 天未成功更新會標為 `stale`；十日一期以登記期間結束超過 21 天判斷，重匯舊一期不會重設時鐘。歷史季資料不按更新間隔判斷逾期。執行超過 6 小時且未結束時標為 `interrupted`；尚未公布的季資料失敗不視為來源故障。
+
+`import_failed` 告警也涵蓋門牌、行政區範圍重算、TDX、OSM、健保與學校的最近一次失敗；後續成功紀錄會解除舊的未送達告警。沒有匯入紀錄時，狀態是 `not_imported`，不當作正常或故障。下載發生在建立批次紀錄之前的流程，仍可能沒有失敗紀錄。
+
 ## 查詢成交點位
 
 ```http
@@ -476,6 +482,23 @@ GET /api/v1/communities?city=a&district=中山區
 `/communities?city=&district=` 列出該行政區近 12 個完整月份一般買賣最多的 20 個社區，含 `recentSales` 與 `medianPricePerPing`；缺少 `district` 或縣市不支援時回傳 `400`。
 
 成交（`/transactions`、`/feed`、社區的 `sales`）有社區時帶 `communityId`；[地點搜尋](#地點搜尋)與[估價的門牌資料](#單一地址估價)也會帶出社區。
+
+### 社區比較
+
+```http
+GET /api/v1/communities/compare?ids=3d2801a712dc,aaaaaaaaaaaa
+```
+
+`ids` 為 2–3 個不同的社區 ID，以逗號分隔。格式、數量或重複值錯誤回傳 `400`；任一 ID 不存在回傳 `404`；沒有資料庫時回傳 `503`。結果包在 `data` 中，`communities` 保留輸入順序。
+
+- `from`、`through`：所有所選縣市的共同成交期間，往前 12 個月。截止日期依已匯入季度及連續旬資料計算，扣除 90 天登錄等待期，且不晚於上個月。租賃涵蓋全部已知時，再取租、售中較早的截止日期；有縣市成交涵蓋未知時，期間為空字串，保留社區資訊但不計算指標。截止日期不保證歷史資料沒有缺季。
+- `rentCoverage`：是否所有縣市都有可判定的租賃匯入範圍。未知時，成交仍可比較，各項 `rent` 為 `null`。
+- `rentFrom`：共同截止月份往前 36 個月的起月；租賃涵蓋未知時不應拿它當作可用租賃資料範圍。
+- 每項包含 `community`、`recentSales`、`previousSales`、`medianPricePerPing`、`priceYoY`、`medianAreaPing`、`rent`、`years`。成交只計一般房地買賣，單價及坪數至少需 3 筆，年增率需兩期各 5 筆，不足時為 `null`。
+- `rent` 只計共同 36 個月內的整戶、新租、非特殊、非社會住宅租約。租金中位數需 3 筆；`grossYield` 以每坪月租中位數 ×12 ÷ 同期成交單價中位數計算，租、售各需 3 筆。這不是同一戶的報酬，未扣費用與空租。
+- `years` 列出最近五個曆年至共同截止月份，各年包含 `year`、`sales`、`medianPricePerPing`、`provisional`；每年少於 3 筆時單價為 `null`，最後一年未滿 12 月時 `provisional` 為 `true`。
+
+比較計算使用期間內全部成交，不沿用詳情頁 3,000 筆的顯示上限。名稱、分組、坪數、樓層與屋況差異仍須自行判讀，不提供漲幅或出售時間預測。
 
 ## 生活機能設施
 

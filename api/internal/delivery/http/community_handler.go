@@ -2,9 +2,23 @@ package http
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
+
+func (handler *Handler) CommunityComparison(c *gin.Context) {
+	if handler.communities == nil {
+		handler.unavailableWithoutDatabase(c, "community comparison")
+		return
+	}
+	report, err := handler.communities.Compare(c.Request.Context(), strings.Split(c.Query("ids"), ","))
+	if err != nil {
+		handler.writeError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"data": report})
+}
 
 // Community describes one community, identified by its ID.
 func (handler *Handler) Community(c *gin.Context) {

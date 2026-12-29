@@ -52,6 +52,7 @@ func NewRouter(handler *Handler, allowedOrigins []string) *gin.Engine {
 		v1.GET("/presales/projects", handler.PresaleProjects)
 		v1.GET("/presales/project", handler.PresaleProject)
 		v1.GET("/communities", handler.CommunityRanking)
+		v1.GET("/communities/compare", handler.CommunityComparison)
 		v1.GET("/communities/:id", handler.Community)
 		v1.GET("/facilities", handler.Facilities)
 		v1.GET("/facilities/nearby", handler.NearbyFacilities)

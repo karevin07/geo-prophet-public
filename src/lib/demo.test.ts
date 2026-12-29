@@ -25,7 +25,7 @@ describe("online demo", () => {
   it("leaves out pages the snapshot cannot serve", async () => {
     const { urlState, navigation } = await load({ BASE_URL: "/geo-prophet-public/", VITE_DATA_SOURCE: "snapshot" });
     expect(urlState.parseAppState("/geo-prophet-public/rents", "").tab).toBe("map");
-    expect(navigation.VISIBLE_NAVIGATION_GROUPS.flatMap((group) => group.tabs)).toEqual(["feed", "analysis", "area", "districts", "estimate"]);
+    expect(navigation.VISIBLE_NAVIGATION_GROUPS.flatMap((group) => group.tabs)).toEqual(["feed", "analysis", "area", "districts", "estimate", "research", "purchase"]);
   });
 
   it("keeps every page at the root otherwise", async () => {

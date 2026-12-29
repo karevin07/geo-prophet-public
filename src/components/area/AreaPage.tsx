@@ -14,6 +14,7 @@ import type { AreaState } from "../../lib/url-state";
 import { cn, fill } from "../../lib/utils";
 import RentTrendChart from "../rents/RentTrendChart";
 import YoYBadge from "../YoYBadge";
+import BookmarkButton from "../research/BookmarkButton";
 
 const ChoroplethMap = lazy(() => import("../ChoroplethMap"));
 
@@ -159,6 +160,7 @@ export default function AreaPage({ api, state, onChange, onShowProject, onShowSt
           </div>
           <p className="mt-2 text-xs text-slate-500">{fill(t("area.period"), { from: months[0], through: recent?.yoyThrough || months.at(-1)! })}</p>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">{t("area.subtitle")}</p>
+          {district && <div className="mt-3"><BookmarkButton target={{ kind: "district", city, district, title: `${CITY_NAMES[city]}${district}`, pricePerPing: rank?.medianPricePerPing ?? null, period: rank ? `${months[0]} ～ ${months.at(-1)!}` : "" }} /></div>}
         </div>
         <div className="h-56 w-full sm:w-96">
           <Suspense fallback={<div className="h-full animate-pulse rounded-xl bg-slate-100" />}>

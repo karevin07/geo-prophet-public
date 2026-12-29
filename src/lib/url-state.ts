@@ -1,10 +1,10 @@
 import { BUILDING_TYPES, FEED_SORTS, type BuildingType, type FeedSort } from "./api/types";
 import { tabAvailable } from "./demo";
 
-export const TABS = ["map", "analysis", "districts", "area", "investment", "rents", "estimate", "presales", "feed", "stations", "community"] as const;
+export const TABS = ["map", "analysis", "districts", "area", "investment", "rents", "estimate", "presales", "feed", "stations", "community", "communityCompare", "research", "purchase"] as const;
 export type Tab = (typeof TABS)[number];
 
-const TAB_PATHS: Record<Tab, string> = { map: "/", analysis: "/analysis", districts: "/districts", area: "/area", investment: "/investment", rents: "/rents", estimate: "/estimate", presales: "/presales", feed: "/feed", stations: "/stations", community: "/community" };
+const TAB_PATHS: Record<Tab, string> = { map: "/", analysis: "/analysis", districts: "/districts", area: "/area", investment: "/investment", rents: "/rents", estimate: "/estimate", presales: "/presales", feed: "/feed", stations: "/stations", community: "/community", communityCompare: "/community-compare", research: "/research", purchase: "/purchase" };
 
 /** Where the app is served, without the trailing slash: "" at the root, "/geo-prophet-public" for the demo. */
 export const BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, "");
@@ -101,6 +101,7 @@ export interface AppState {
   area: AreaState;
   /** The open community's ID, e.g. 3d2801a712dc. */
   community: string;
+  comparedCommunities: string[];
 }
 
 export const DEFAULT_STATE: AppState = {
@@ -121,6 +122,7 @@ export const DEFAULT_STATE: AppState = {
   presales: { city: "a", district: "", months: 24, sort: "sales", project: "" },
   area: { city: "a", district: "" },
   community: "",
+  comparedCommunities: [],
 };
 
 /** A non-negative number from a URL parameter within max, or null. */
@@ -209,7 +211,12 @@ export function parseAppState(pathname: string, search: string): AppState {
       district: params.get("rd") ?? "",
     },
     community,
+    comparedCommunities: parseCommunityIDs(params.get("ids") ?? ""),
   };
+}
+
+export function parseCommunityIDs(value: string): string[] {
+  return [...new Set(value.split(",").filter((id) => /^[0-9a-f]{12}$/.test(id)))].slice(0, 3);
 }
 
 function parsePresales(params: URLSearchParams): PresalesState {
@@ -293,6 +300,7 @@ export function formatAppState(state: AppState): string {
   if (rents.includeSocial) params.set("rs", "1");
   if (rents.district) params.set("rd", rents.district);
   if (state.tab === "community" && state.community) params.set("id", state.community);
+  if (state.tab === "communityCompare" && state.comparedCommunities.length) params.set("ids", parseCommunityIDs(state.comparedCommunities.join(",")).join(","));
   const { lat, lng, zoom } = state.view;
   params.set("at", `${lat.toFixed(4)},${lng.toFixed(4)},${zoom.toFixed(2)}`);
   const query = params.toString().replace(/%2C/g, ",");

@@ -37,6 +37,7 @@ func (service *DataStatusService) Status(ctx context.Context) (domain.DataStatus
 		Cities:             snapshot.Cities,
 		Coverage:           make([]domain.SeasonCoverage, 0, len(snapshot.ImportedSeasons)),
 		Quality:            AssessQuality(snapshot, service.now()),
+		Sources:            sourceHealth(snapshot, service.now()),
 	}
 	for _, runs := range [][]domain.ImportRunStatus{status.RecentRuns, status.LatestRuns, status.LastSuccessfulRuns} {
 		for index := range runs {

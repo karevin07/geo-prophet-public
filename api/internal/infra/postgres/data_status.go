@@ -42,6 +42,15 @@ func (repository *TransactionRepository) DataStatusSnapshot(ctx context.Context)
 	if err != nil {
 		return snapshot, err
 	}
+	snapshot.SourceSuccessfulRuns, err = repository.importRunStatuses(ctx,
+		`SELECT `+importRunStatusColumns+` FROM (SELECT DISTINCT ON (source, dataset, city_code) *
+         FROM import_runs WHERE status = 'succeeded' AND finished_at IS NOT NULL
+           AND COALESCE((detail->>'missing_file')::integer, 0) = 0
+         ORDER BY source, dataset, city_code, finished_at DESC, id DESC) latest
+         ORDER BY source, dataset, city_code`)
+	if err != nil {
+		return snapshot, err
+	}
 
 	rows, err := repository.pool.Query(ctx, `SELECT cities.code, COUNT(t.id),
         COUNT(t.id) FILTER (WHERE t.location IS NOT NULL),

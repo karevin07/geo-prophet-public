@@ -19,7 +19,7 @@ func (repository *TransactionRepository) QualitySnapshot(ctx context.Context) (d
 	}
 	snapshot.LatestRuns, err = repository.importRunStatuses(ctx,
 		`SELECT `+importRunStatusColumns+` FROM (SELECT DISTINCT ON (source, dataset, city_code) *
-         FROM import_runs WHERE source = 'lvr' AND dataset IN ('sales', 'sales_release', 'rentals', 'rentals_release', 'presales', 'presales_release')
+         FROM import_runs
          ORDER BY source, dataset, city_code, started_at DESC, id DESC) latest`)
 	return snapshot, err
 }

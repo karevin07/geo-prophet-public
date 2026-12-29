@@ -33,6 +33,9 @@ const DemoUnavailable = lazy(() => import("./components/demo/DemoUnavailable"));
 const PresalesPage = lazy(() => import("./components/presales/PresalesPage"));
 const AreaPage = lazy(() => import("./components/area/AreaPage"));
 const CommunityPage = lazy(() => import("./components/communities/CommunityPage"));
+const CommunityComparePage = lazy(() => import("./components/communities/CommunityComparePage"));
+const ResearchPage = lazy(() => import("./components/research/ResearchPage"));
+const PurchasePage = lazy(() => import("./components/purchase/PurchasePage"));
 
 const PLACE_ZOOM = { district: 13, road: 15, address: 17 };
 
@@ -61,6 +64,7 @@ export default function App() {
   const [area, setAreaState] = useState<AreaState>(initial.area);
   const setArea = useCallback((update: Partial<AreaState>) => setAreaState((current) => ({ ...current, ...update })), []);
   const [community, setCommunity] = useState(initial.community);
+  const [comparedCommunities, setComparedCommunities] = useState(initial.comparedCommunities);
   const [estimate, setEstimateState] = useState<EstimateState>(initial.estimate);
   const setEstimate = useCallback((update: Partial<EstimateState>) => setEstimateState((current) => ({ ...current, ...update })), []);
 
@@ -99,8 +103,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   const appState = useMemo<AppState>(() => ({
-    tab, priceRange, areaRange, types: selectedTypes, includeSpecial, month, viewMode, h3Resolution, view: camera, station: stationId, feed, investment, rents, estimate, presales, area, community,
-  }), [tab, priceRange, areaRange, selectedTypes, includeSpecial, month, viewMode, h3Resolution, camera, stationId, feed, investment, rents, estimate, presales, area, community]);
+    tab, priceRange, areaRange, types: selectedTypes, includeSpecial, month, viewMode, h3Resolution, view: camera, station: stationId, feed, investment, rents, estimate, presales, area, community, comparedCommunities,
+  }), [tab, priceRange, areaRange, selectedTypes, includeSpecial, month, viewMode, h3Resolution, camera, stationId, feed, investment, rents, estimate, presales, area, community, comparedCommunities]);
 
   // Keep the URL in sync so links can be shared and reloads restore the view. Tabs push a
   // history entry (back/forward switch pages); everything else replaces the current one.
@@ -110,9 +114,10 @@ export default function App() {
   }, [appState]);
 
   const setTab = useCallback((next: Tab) => {
+    if (next !== tab && !window.dispatchEvent(new Event("geoprophet:before-navigate", { cancelable: true }))) return;
     setTabState(next);
     window.history.pushState(null, "", formatAppState({ ...appState, tab: next }));
-  }, [appState]);
+  }, [appState, tab]);
 
   // Opens a community page, e.g. from a hexagon, a sale or the search box.
   const showCommunity = useCallback((id: string) => {
@@ -123,13 +128,18 @@ export default function App() {
 
   useEffect(() => {
     const restore = () => {
+      if (!window.dispatchEvent(new Event("geoprophet:before-navigate", { cancelable: true }))) {
+        window.history.pushState(null, "", formatAppState(appState));
+        return;
+      }
       const restored = parseAppState(window.location.pathname, window.location.search);
       setTabState(restored.tab);
       setCommunity(restored.community);
+      setComparedCommunities(restored.comparedCommunities);
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, []);
+  }, [appState]);
 
   const query = useMemo<TransactionQuery | null>(() => bbox && ({
     priceRange, areaRange, types: selectedTypes, bbox, includeSpecial, month: month ?? undefined,
@@ -536,9 +546,33 @@ export default function App() {
           <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-500">{t("status.loading")}</div>}>
             <AreaPage api={transactionAPI} state={area} onChange={setArea} onShowProject={showProject} onShowStation={showStation} onShowCommunity={showCommunity} />
           </Suspense>
+        ) : tab === "purchase" ? (
+          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-500">{t("status.loading")}</div>}>
+            <PurchasePage onResearch={() => setTab("research")} />
+          </Suspense>
+        ) : tab === "research" ? (
+          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-500">{t("status.loading")}</div>}>
+            <ResearchPage onCommunity={showCommunity} onPoint={showPoint} onArea={(city, district) => {
+              const nextArea = { city, district };
+              setAreaState(nextArea); setTabState("area");
+              window.history.pushState(null, "", formatAppState({ ...appState, tab: "area", area: nextArea }));
+            }} onCompare={(ids) => {
+              setComparedCommunities(ids); setTabState("communityCompare");
+              window.history.pushState(null, "", formatAppState({ ...appState, tab: "communityCompare", comparedCommunities: ids }));
+            }} />
+          </Suspense>
+        ) : tab === "communityCompare" ? (
+          <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-500">{t("status.loading")}</div>}>
+            <CommunityComparePage api={transactionAPI} ids={comparedCommunities} onChange={setComparedCommunities} onShowCommunity={showCommunity} />
+          </Suspense>
         ) : tab === "community" ? (
           <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-500">{t("status.loading")}</div>}>
-            <CommunityPage api={transactionAPI} id={community} onShowCommunity={showCommunity} onShowOnMap={showPoint} onEstimate={estimateCommunityHome} />
+            <CommunityPage api={transactionAPI} id={community} onShowCommunity={showCommunity} onShowOnMap={showPoint} onEstimate={estimateCommunityHome} onCompare={(id) => {
+              const ids = [...new Set([...comparedCommunities, id])].slice(-3);
+              setComparedCommunities(ids);
+              setTabState("communityCompare");
+              window.history.pushState(null, "", formatAppState({ ...appState, tab: "communityCompare", comparedCommunities: ids }));
+            }} />
           </Suspense>
         ) : tab === "stations" ? (
           <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-slate-500">{t("status.loading")}</div>}>
